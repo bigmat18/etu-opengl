@@ -6,7 +6,7 @@
   pkg-config,
   glfw,
   libGL,
-  glm,
+  bigmath,
   tinyobjloader,
   stb,
   cpp-core-utils,
@@ -30,7 +30,7 @@ stdenv.mkDerivation {
   propagatedBuildInputs = [
     glfw
     libGL
-    glm
+    bigmath
     tinyobjloader
     stb
     cpp-core-utils

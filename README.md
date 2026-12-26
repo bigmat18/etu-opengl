@@ -78,7 +78,7 @@ int main() {
 - **Compiler**: GCC 16+ supporting C++26 static reflection (`-freflection`) and experimental standard library features (`libstdc++exp`).
 - **CMake**: 3.28 or newer.
 - **Build System**: [Ninja](https://ninja-build.org/) or Make.
-- **Dependencies**: `glfw3`, `glm`, `tinyobjloader`, `stb`, `OpenGL` (`libglvnd`), `pkg-config`, and [`cpp-core-utils`](https://github.com/bigmat18/cpp-core-utils).
+- **Dependencies**: `glfw3`, [`bigmath`](https://github.com/bigmat18/bigmath), `tinyobjloader`, `stb`, `OpenGL` (`libglvnd`), `pkg-config`, and [`cpp-core-utils`](https://github.com/bigmat18/cpp-core-utils).
 
 #### Building and Installing
 ```bash
@@ -102,7 +102,7 @@ To develop, contribute, or run the examples in this repository using Nix:
    ```bash
    nix develop
    ```
-   > Entering the development shell automatically populates the `external/` directory with symlinks to all dependencies (`external/glad`, `external/glm`, `external/tinyobjloader`, `external/stb`, `external/cpp-core-utils`, `external/glfw`, and `external/nlohmann_json`) for IDE autocompletion and inspection.
+   > Entering the development shell automatically populates the `external/` directory with symlinks to all dependencies (`external/glad`, `external/bigmath`, `external/tinyobjloader`, `external/stb`, `external/cpp-core-utils`, `external/glfw`, and `external/nlohmann_json`) for IDE autocompletion and inspection.
 
 2. **Build the Library Package with Nix**:
    ```bash

@@ -20,7 +20,7 @@ list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
 find_package(OpenGL REQUIRED)
 find_package(glfw3 REQUIRED)
-find_package(glm REQUIRED)
+find_package(bigmath CONFIG REQUIRED)
 find_package(tinyobjloader REQUIRED)
 find_package(cpp-core-utils CONFIG REQUIRED)
 
@@ -47,7 +47,7 @@ target_include_directories(${TARGET_LIB_NAME} PUBLIC
 target_link_libraries(${TARGET_LIB_NAME} PUBLIC 
     glad 
     glfw
-    glm::glm
+    bigmath::bigmath
     cpp-core-utils::cpp-core-utils
     OpenGL::GL
     tinyobjloader::tinyobjloader
@@ -85,7 +85,7 @@ file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/etu-openglConfig.cmake"
     "include(CMakeFindDependencyMacro)
      find_dependency(OpenGL)
      find_dependency(glfw3)
-     find_dependency(glm)
+     find_dependency(bigmath CONFIG)
      find_dependency(tinyobjloader)
      find_dependency(cpp-core-utils)
      find_dependency(PkgConfig)

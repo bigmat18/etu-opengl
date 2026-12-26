@@ -4,12 +4,12 @@
 #include <core/common.hpp>
 
 etugl::mat4f Primitive::json_to_mat4(const nh::json& json_matrix) {
-    etugl::mat4f mat(1.0f);
+    etugl::mat4f mat = etugl::mat4f::identity();
     if (json_matrix.is_array() && json_matrix.size() == 4) {
         for (int i = 0; i < 4; ++i) {
             if (json_matrix[i].is_array() && json_matrix[i].size() == 4) {
                 for (int j = 0; j < 4; ++j) {
-                    mat[i][j] = json_matrix[i][j].get<float>();
+                    mat(i, j) = json_matrix[i][j].get<float>();
                 }
             }
         }

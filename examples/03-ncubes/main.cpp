@@ -1,6 +1,6 @@
 #include "Camera.hpp"
 #include "Texture.hpp"
-#include "glm/ext/matrix_transform.hpp"
+#include <bmath/transform.hpp>
 #include <Buffers.hpp>
 #include <Program.hpp>
 #include <Types.hpp>
@@ -69,11 +69,10 @@ int main (int argc, char *argv[]) {
         for (int x = 0; x < cube_per_side; x++) {
             for (int y = 0; y < cube_per_side; y++) {
                 for (int z = 0; z < cube_per_side; z++) {
-                    etugl::mat4f model(1);
-                    model = glm::translate(model, 
-                                           etugl::vec3f(x * scale_factor, 
-                                                        y * scale_factor, 
-                                                        z * scale_factor));
+                    etugl::mat4f model = bmath::translate(
+                        etugl::vec3f(x * scale_factor, 
+                                     y * scale_factor, 
+                                     z * scale_factor));
                     program.set_mat4f("u_Model", model);
                     vao.draw();
                 }

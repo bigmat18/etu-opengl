@@ -6,9 +6,7 @@
 #include <filesystem>
 #include <optional>
 #include <vector>
-
-#define GLM_ENABLE_EXPERIMENTAL
-#include <glm/gtx/norm.hpp>
+#include <bmath/vector.hpp>
 
 namespace etugl {
 
@@ -141,51 +139,51 @@ void Model::load_shapes(const std::vector<tinyobj::shape_t>& shapes,
                 size_t offset = vertices.size();
 
                 // Normal fallback [when we have normal to 0]
-                glm::vec3 Nf(N.x, N.y, N.z);
-                if (glm::length2(Nf) < 1e-12f) {
-                    glm::vec3 E1(P1.x - P0.x, P1.y - P0.y, P1.z - P0.z);
-                    glm::vec3 E2(P2.x - P0.x, P2.y - P0.y, P2.z - P0.z);
-                    Nf = glm::normalize(glm::cross(E1, E2));
-                    if (!std::isfinite(Nf.x)) 
-                        Nf = glm::vec3(0, 0, 1);
+                vec3f Nf(N.x(), N.y(), N.z());
+                if (bmath::length_squared(Nf) < 1e-12f) {
+                    vec3f E1(P1.x() - P0.x(), P1.y() - P0.y(), P1.z() - P0.z());
+                    vec3f E2(P2.x() - P0.x(), P2.y() - P0.y(), P2.z() - P0.z());
+                    Nf = bmath::normalize(bmath::cross(E1, E2));
+                    if (!std::isfinite(Nf.x())) 
+                        Nf = vec3f(0.0f, 0.0f, 1.0f);
                 } else {
-                    Nf = glm::normalize(Nf);
+                    Nf = bmath::normalize(Nf);
                 }
 
                 vec3f T = Ttri;
                 vec3f B = Btri;
 
                 // Tangent fallback [when we have tanget to 0 or NaN]
-                if (glm::length2(T) < 1e-20f || !std::isfinite(T.x)) {
-                    glm::vec3 a = (std::fabs(Nf.x) > 0.9f) ? glm::vec3(0,1,0) : glm::vec3(1,0,0);
-                    T = glm::normalize(glm::cross(a, Nf));
-                    B = glm::normalize(glm::cross(Nf, T));
+                if (bmath::length_squared(T) < 1e-20f || !std::isfinite(T.x())) {
+                    vec3f a = (std::fabs(Nf.x()) > 0.9f) ? vec3f(0.0f, 1.0f, 0.0f) : vec3f(1.0f, 0.0f, 0.0f);
+                    T = bmath::normalize(bmath::cross(a, Nf));
+                    B = bmath::normalize(bmath::cross(Nf, T));
                 }
 
-                T = glm::normalize(T - Nf * glm::dot(Nf, T));
-                vec3f Brec = glm::normalize(glm::cross(Nf, T));
+                T = bmath::normalize(vec3f(T - Nf * bmath::dot(Nf, T)));
+                vec3f Brec = bmath::normalize(bmath::cross(Nf, T));
 
                 float sign = 1.0f;
                 // Bitangent fallback [when we have bitangent to 0 or NaN]
-                if (glm::length2(B) > 1e-20f && std::isfinite(B.x)) {
-                    sign = (glm::dot(Brec, glm::normalize(B)) < 0.0f) ? -1.0f : 1.0f;
+                if (bmath::length_squared(B) > 1e-20f && std::isfinite(B.x())) {
+                    sign = (bmath::dot(Brec, bmath::normalize(B)) < 0.0f) ? -1.0f : 1.0f;
                 }
 
-                vertices.push_back(P.x);
-                vertices.push_back(P.y);
-                vertices.push_back(P.z);
+                vertices.push_back(P.x());
+                vertices.push_back(P.y());
+                vertices.push_back(P.z());
 
-                vertices.push_back(Nf.x);
-                vertices.push_back(Nf.y);
-                vertices.push_back(Nf.z);
+                vertices.push_back(Nf.x());
+                vertices.push_back(Nf.y());
+                vertices.push_back(Nf.z());
 
-                vertices.push_back(T.x);
-                vertices.push_back(T.y);
-                vertices.push_back(T.z);
+                vertices.push_back(T.x());
+                vertices.push_back(T.y());
+                vertices.push_back(T.z());
                 vertices.push_back(sign);
 
-                vertices.push_back(UV.x);
-                vertices.push_back(UV.y);
+                vertices.push_back(UV.x());
+                vertices.push_back(UV.y());
             };
 
             uint32_t baseIndex = static_cast<uint32_t>(vertices.size() / 12);

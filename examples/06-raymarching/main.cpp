@@ -13,7 +13,7 @@
 #endif
 #include <core/massert.hpp>
 
-#include "glm/matrix.hpp"
+#include <core/error.hpp>
 #include "format_json.hpp"
 
 #ifdef assert
@@ -68,13 +68,13 @@ int main(int argc, char** argv) {
 
     for (int i = 0; i < num_primitives; ++i) { 
         const Primitive& primitive = primitives[i]; 
-        const etugl::mat4f inverse_matrix = glm::inverse(primitive.matrix);
+        const etugl::mat4f inverse_matrix = UNWRAP(bmath::inverse(primitive.matrix));
 
         std::string base_name = "u_Primitives[" + std::to_string(i) + "]";
         program.set_float(base_name + ".type",      primitive.type);
         program.set_vec4f(base_name + ".color",     primitive.color);
-        program.set_mat4f(base_name + ".model",     primitive.matrix, true);
-        program.set_mat4f(base_name + ".inv_model", inverse_matrix, true); 
+        program.set_mat4f(base_name + ".model",     primitive.matrix);
+        program.set_mat4f(base_name + ".inv_model", inverse_matrix); 
     } 
     
     // Renderer loop 
@@ -89,7 +89,7 @@ int main(int argc, char** argv) {
 
         program.set_vec3f("u_ViewPos", cam_pos); 
         program.set_mat4f("u_View", view);
-        program.set_mat4f("u_InvView", glm::inverse(view));
+        program.set_mat4f("u_InvView", UNWRAP(bmath::inverse(view)));
         program.set_mat4f("u_Projection", projection); 
 
         program.set_vec2f("u_Resolution",

@@ -30,7 +30,7 @@ int main (int argc, char *argv[]) {
         window.update();
 
         program.bind();    
-        etugl::mat4f model(1.0f);
+        etugl::mat4f model = etugl::mat4f::identity();
         etugl::mat4f view = camera.view();
         etugl::mat4f projection = camera.projection();
            

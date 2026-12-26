@@ -1,9 +1,8 @@
 #pragma once 
 
 #include "Types.hpp"
-#include "glm/ext/matrix_clip_space.hpp"
-#include "glm/ext/matrix_transform.hpp"
-#include "glm/trigonometric.hpp"
+#include <bmath/common.hpp>
+#include <bmath/transform.hpp>
 
 namespace etugl {
 
@@ -36,7 +35,7 @@ public:
     [[nodiscard]] virtual inline mat4f projection() const = 0; 
 
     [[nodiscard]] inline mat4f view() const {
-        return glm::lookAt(m_Position, m_Position + m_Front, m_Up);
+        return bmath::view(m_Position, vec3f(m_Position + m_Front), m_Up);
     } 
 
     [[nodiscard]] inline vec3f position() const { return m_Position; }
@@ -73,7 +72,7 @@ public:
         m_Left(left), m_Right(right), m_Bottom(bottom), m_Top(top) {}
 
     [[nodiscard]] inline mat4f projection() const override {
-        return glm::ortho(m_Left, m_Right, m_Bottom, m_Top, -1.0f, 1.0f);
+        return bmath::ortho(m_Left, m_Right, m_Bottom, m_Top, -1.0f, 1.0f);
     } 
 
     float& left() { return m_Left; }
@@ -98,9 +97,9 @@ public:
         Camera(mov_speed, mouse_sens) {};
 
     [[nodiscard]] inline mat4f projection() const override {
-        return glm::perspective(glm::radians(m_FOV), 
-                                (float)(m_Width) / (float)(m_Height), 
-                                m_NearClip, m_FarClip);
+        return bmath::perspective(bmath::radians(m_FOV), 
+                                  (float)(m_Width) / (float)(m_Height), 
+                                  m_NearClip, m_FarClip);
     }
 
     void update_fov(float offset_y);

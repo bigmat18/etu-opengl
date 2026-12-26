@@ -50,11 +50,11 @@ struct Material {
 
     std::string name = "unnamed_material";
 
-    vec3f ambient{0.0f};
-    vec3f diffuse{0.0f};
-    vec3f specular{0.0f};
-    vec3f transmittance{0.0f};
-    vec3f emission{0.0f}; 
+    vec3f ambient{};
+    vec3f diffuse{};
+    vec3f specular{};
+    vec3f transmittance{};
+    vec3f emission{}; 
 
     float ior = 1.0f;       
     float shininess = 0.0f; 
@@ -189,7 +189,7 @@ private:
                      const tinyobj::attrib_t& attrib);
 
     inline vec3f fetch_position(const tinyobj::attrib_t& attrib, int idx) {
-        if (idx < 0) return vec3f(0);
+        if (idx < 0) return vec3f(0.0f);
         int o = 3 * idx;
         return vec3f(attrib.vertices[o + 0],
                      attrib.vertices[o + 1],
@@ -197,7 +197,7 @@ private:
     }
 
     inline vec3f fetch_normal(const tinyobj::attrib_t& attrib, int idx) { 
-        if (idx < 0) return vec3f(0);
+        if (idx < 0) return vec3f(0.0f);
         int o = 3 * idx;
         return vec3f(attrib.normals[o + 0],
                      attrib.normals[o + 1],
@@ -205,7 +205,7 @@ private:
     }
 
     inline vec2f fetch_uv(const tinyobj::attrib_t& attrib, int idx) {
-        if (idx < 0) return vec2f(0);
+        if (idx < 0) return vec2f(0.0f);
         int o = 2 * idx;
         return vec2f(attrib.texcoords[o + 0],
                      attrib.texcoords[o + 1]);
@@ -220,7 +220,7 @@ private:
         vec2f dUV1 = UV1 - UV0;
         vec2f dUV2 = UV2 - UV0;
 
-        float det = dUV1.x * dUV2.y - dUV1.y * dUV2.x;
+        float det = dUV1.x() * dUV2.y() - dUV1.y() * dUV2.x();
         if (std::fabs(det) < 1e-12f) {
             T = vec3f(0.0f);
             B = vec3f(0.0f);
@@ -228,8 +228,8 @@ private:
         }
 
         float r = 1.0f / det;
-        T = (E1 * dUV2.y - E2 * dUV1.y) * r;
-        B = (E2 * dUV1.x - E1 * dUV2.x) * r;
+        T = (E1 * dUV2.y() - E2 * dUV1.y()) * r;
+        B = (E2 * dUV1.x() - E1 * dUV2.x()) * r;
     }
 };
 

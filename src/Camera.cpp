@@ -1,6 +1,6 @@
 #include "Types.hpp"
-#include "glm/geometric.hpp"
-#include "glm/trigonometric.hpp"
+#include <bmath/common.hpp>
+#include <bmath/vector.hpp>
 #include <Camera.hpp>
 #include <GLFW/glfw3.h>
 #include <cassert>
@@ -21,11 +21,11 @@ void Camera::update_position(float delta_time, int key) {
             break;
 
         case GLFW_KEY_A:
-            m_Position -= (speed * glm::normalize(glm::cross(m_Front, m_Up)));
+            m_Position -= (speed * bmath::normalize(bmath::cross(m_Front, m_Up)));
             break;
 
         case GLFW_KEY_D:
-            m_Position += (speed * glm::normalize(glm::cross(m_Front, m_Up)));
+            m_Position += (speed * bmath::normalize(bmath::cross(m_Front, m_Up)));
             break;
 
         case GLFW_KEY_SPACE:
@@ -61,10 +61,10 @@ void Camera::update_front(float new_x, float new_y) {
     if (m_Pitch > 89.0f) m_Pitch = 89.0f;
     if (m_Pitch < -89.0f) m_Pitch = -89.0f;
 
-    m_Front = glm::normalize(vec3f(
-        std::cosf(glm::radians(m_Yaw)) * std::cosf(glm::radians(m_Pitch)),
-        std::sinf(glm::radians(m_Pitch)),
-        std::sinf(glm::radians(m_Yaw)) * std::cosf(glm::radians(m_Pitch))
+    m_Front = bmath::normalize(vec3f(
+        std::cosf(bmath::radians(m_Yaw)) * std::cosf(bmath::radians(m_Pitch)),
+        std::sinf(bmath::radians(m_Pitch)),
+        std::sinf(bmath::radians(m_Yaw)) * std::cosf(bmath::radians(m_Pitch))
     ));   
 }
     
