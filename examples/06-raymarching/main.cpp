@@ -43,23 +43,23 @@ int main(int argc, char** argv) {
     massert(format_json(path/"assets/scene.json", primitives, nodes, parent, children),
             "Error in json import"); 
 
-    etugl::Window window = etugl::WinPerspective({
+    etugl::Window window = UNWRAP(etugl::WinPerspective::create({
         .m_Width = 800, 
         .m_Height = 800,
         .m_Title = "06-raymarching", 
         .m_BGColor = 0x1E1E1EFF
-    });
+    }));
     etugl::Camera& camera = window.camera();
 
-    etugl::VertexArray vao(
+    etugl::VertexArray vao = UNWRAP(etugl::VertexArray::create(
         vertices, indices, 
         etugl::VertexLayout() 
             .add<etugl::LayoutType::Float3>(0)
             .add<etugl::LayoutType::Float2>(1)
-    ); 
+    )); 
  
     vao.bind(); 
-    etugl::Program program(path/"vert.glsl", path/"frag.glsl"); 
+    etugl::Program program = UNWRAP(etugl::Program::create(path/"vert.glsl", path/"frag.glsl")); 
 
     program.bind(); 
 

@@ -7,30 +7,31 @@
 
 namespace etugl {
 
-Program::Program(const VertexShader& vert_shader, const FragmentShader& frag_shader) {
-    m_ID = glCreateProgram();
-    glAttachShader(m_ID, vert_shader.get_ID());
-    glAttachShader(m_ID, frag_shader.get_ID());
-    glLinkProgram(m_ID);
+core::Result<Program> Program::create(const VertexShader& vert_shader, const FragmentShader& frag_shader) {
+    Program program;
+    program.m_ID = glCreateProgram();
+    REQUIRE(program.m_ID != 0, "glCreateProgram: FAILED", -1);
 
-    if (is_valid()) core::logging::info("Program create: SUCCESS", VAR(m_ID));
+    glAttachShader(program.m_ID, vert_shader.get_ID());
+    glAttachShader(program.m_ID, frag_shader.get_ID());
+    glLinkProgram(program.m_ID);
+
+    REQUIRE(program.is_valid(), "Program link/validation: FAILED", -1, VAR(program.m_ID));
+    core::logging::info("Program create: SUCCESS", VAR(program.m_ID));
+    return program;
 }
 
-Program::Program(const fs::path& vs_path, const fs::path& fs_path) {    
-    const VertexShader vert(vs_path);
-    const FragmentShader frag(fs_path);
-    
-    m_ID = glCreateProgram();
-    glAttachShader(m_ID, vert.get_ID());
-    glAttachShader(m_ID, frag.get_ID());
-    glLinkProgram(m_ID);
-
-    if (is_valid()) core::logging::info("Program create: SUCCESS", VAR(m_ID));
+core::Result<Program> Program::create(const fs::path& vs_path, const fs::path& fs_path) {
+    const VertexShader vert = TRY(VertexShader::create(vs_path));
+    const FragmentShader frag = TRY(FragmentShader::create(fs_path));
+    return Program::create(vert, frag);
 }
 
 Program::~Program() {
-    core::logging::info("Program deleted", VAR(m_ID));
-    glDeleteProgram(m_ID);
+    if (m_ID != 0) {
+        core::logging::info("Program deleted", VAR(m_ID));
+        glDeleteProgram(m_ID);
+    }
 }
     
 bool Program::is_valid() const {

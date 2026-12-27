@@ -1,6 +1,7 @@
 #include "Texture.hpp"
 #include <core/logging.hpp>
 #include <core/common.hpp>
+#include <core/error.hpp>
 #include <Model.hpp>
 #include <cstddef>
 #include <filesystem>
@@ -10,10 +11,12 @@
 
 namespace etugl {
 
-Model::Model(const fs::path& path, const bool flip_map) : 
-    m_Path(path), m_HasMapsFilped(flip_map)
-{
-    const std::string path_str = m_Path.string();
+core::Result<Model> Model::create(const fs::path& path, const bool flip_map) {
+    Model model;
+    model.m_Path = path;
+    model.m_HasMapsFilped = flip_map;
+
+    const std::string path_str = model.m_Path.string();
     tinyobj::attrib_t attrib;
     std::vector<tinyobj::shape_t> shapes;
     std::vector<tinyobj::material_t> materials;
@@ -27,21 +30,19 @@ Model::Model(const fs::path& path, const bool flip_map) :
         core::logging::error("Error in parse", VAR(path_str), VAR(err));
     }
 
-    if (!result) {
-        core::logging::error("Error in mesh loading", VAR(path_str));
-        return;
-    }
+    REQUIRE(result, "Error in mesh loading", -1, VAR(path_str));
 
     if (!warn.empty()) {
         core::logging::warn("Warn in parse", VAR(path_str), VAR(warn));
     }
 
-    load_materials(materials);
-    load_shapes(shapes, attrib);
+    TRY(model.load_materials(materials));
+    TRY(model.load_shapes(shapes, attrib));
+    return model;
 }
 
 
-void Model::load_materials(const std::vector<tinyobj::material_t>& materials) {
+core::Result<void> Model::load_materials(const std::vector<tinyobj::material_t>& materials) {
     const fs::path ppath = m_Path.parent_path();
     const Texture2D::Params tex_params{
         {GL_TEXTURE_WRAP_S, GL_REPEAT}, 
@@ -50,11 +51,10 @@ void Model::load_materials(const std::vector<tinyobj::material_t>& materials) {
         {GL_TEXTURE_MAG_FILTER, GL_LINEAR}
     };
 
-    auto has_tex = [&](const std::string& texname) {
-        return texname.empty()
-        ? std::optional<Texture2D>{std::nullopt}
-        : std::optional<Texture2D>{Texture2D(ppath / texname, 
-                                             tex_params, m_HasMapsFilped)};
+    auto has_tex = [&](const std::string& texname) -> core::Result<std::optional<Texture2D>> {
+        if (texname.empty())
+            return std::optional<Texture2D>{std::nullopt};
+        return std::optional<Texture2D>{TRY(Texture2D::create(ppath / texname, tex_params, m_HasMapsFilped))};
     };
 
     m_Materials.reserve(materials.size());
@@ -74,24 +74,26 @@ void Model::load_materials(const std::vector<tinyobj::material_t>& materials) {
             .dissolve = (m.dissolve != 0.0f ? m.dissolve : 1.0f),
             .illum = m.illum,
 
-            .diffuse_tex   = has_tex(m.diffuse_texname), 
-            .normal_tex    = has_tex(!m.normal_texname.empty()
+            .diffuse_tex   = TRY(has_tex(m.diffuse_texname)), 
+            .normal_tex    = TRY(has_tex(!m.normal_texname.empty()
                                      ? m.normal_texname
-                                     : m.bump_texname),    
-            .specular_tex  = has_tex(m.specular_texname),   // map_Ks
-            .ambient_tex   = has_tex(m.ambient_texname),    // map_Ka
-            .roughness_tex = has_tex(m.roughness_texname),  // PBR roughness
-            .emissive_tex  = has_tex(m.emissive_texname)    // map_Ke
+                                     : m.bump_texname)),    
+            .specular_tex  = TRY(has_tex(m.specular_texname)),   // map_Ks
+            .ambient_tex   = TRY(has_tex(m.ambient_texname)),    // map_Ka
+            .roughness_tex = TRY(has_tex(m.roughness_texname)),  // PBR roughness
+            .emissive_tex  = TRY(has_tex(m.emissive_texname))    // map_Ke
         });
 
         core::logging::info("Loaded material", VAR(m.name));
     }
+
+    return {};
 }
 
 
 
-void Model::load_shapes(const std::vector<tinyobj::shape_t>& shapes,
-                        const tinyobj::attrib_t& attrib) 
+core::Result<void> Model::load_shapes(const std::vector<tinyobj::shape_t>& shapes,
+                                      const tinyobj::attrib_t& attrib) 
 {
     const std::string filename = m_Path.filename().string();
     m_Meshes.reserve(shapes.size());
@@ -198,12 +200,14 @@ void Model::load_shapes(const std::vector<tinyobj::shape_t>& shapes,
 
         u32 num_vertices = vertices.size() / 12;
         u32 num_faces = num_indices / 3;
-        m_Meshes.emplace_back(label, vertices, indices, material_idx);
+        m_Meshes.push_back(TRY(Mesh::create(label, vertices, indices, material_idx)));
         core::logging::info("Mesh vertices loaded", VAR(filename), VAR(num_vertices));
         core::logging::info("Mesh faces loaded", VAR(filename), VAR(num_faces));
         core::logging::info("Mesh material idx", VAR(filename), VAR(material_idx));
         core::logging::info("Mesh loading: SUCCESS", VAR(label), VAR(filename));
     }
+
+    return {};
 }
 
 }

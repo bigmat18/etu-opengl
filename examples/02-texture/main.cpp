@@ -26,26 +26,26 @@ int main (int argc, char *argv[]) {
     const fs::path path = fs::path(std::string(argv[argc-1])).parent_path();
 
     // Window creation with OpenGL context
-    etugl::Window window = etugl::WinNoCamera();
+    etugl::Window window = UNWRAP(etugl::WinNoCamera::create());
 
     // Create vao with VBO + EBO + Layout
-    etugl::VertexArray vao(
+    etugl::VertexArray vao = UNWRAP(etugl::VertexArray::create(
         vertices, indices, 
         etugl::VertexLayout()
             .add<etugl::LayoutType::Float3>(0)
             .add<etugl::LayoutType::Float3>(1)
             .add<etugl::LayoutType::Float2>(2)
-    );
+    ));
 
     // Create program with VertexShader + FragmentShader
-    etugl::Program program(path/"vs.glsl", path/"fs.glsl");
+    etugl::Program program = UNWRAP(etugl::Program::create(path/"vs.glsl", path/"fs.glsl"));
 
     // Load and create texture
-    etugl::Texture2D texture(
+    etugl::Texture2D texture = UNWRAP(etugl::Texture2D::create(
         path/"assets/awesomeface.png",
        {{GL_TEXTURE_MIN_FILTER, GL_LINEAR},
         {GL_TEXTURE_MAG_FILTER, GL_LINEAR}}
-    );
+    ));
    
     // Tell openglfor each sampler to which texture unit it belogs to
     program.bind();

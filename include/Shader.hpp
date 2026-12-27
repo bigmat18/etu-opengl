@@ -10,6 +10,8 @@
 #include <Types.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
+#include <core/error.hpp>
+#include <utility>
 
 namespace etugl {
 
@@ -20,31 +22,48 @@ class Shader {
     u32 m_ID = 0;
     fs::path m_Path;
 
-public:
-    Shader(const fs::path& path) : m_Path(path)
-    {
-        m_ID = glCreateShader(T);
+    Shader() = default;
 
-        const std::string shader_code = read_file(path);
-        const std::string post_process_code = pre_process(shader_code);
+public:
+    static core::Result<Shader<T>> create(const fs::path& path) {
+        Shader<T> shader;
+        shader.m_Path = path;
+        shader.m_ID = glCreateShader(T);
+        REQUIRE(shader.m_ID != 0, "glCreateShader: FAILED", -1);
+
+        const std::string shader_code = TRY(shader.read_file(path));
+        const std::string post_process_code = TRY(shader.pre_process(shader_code));
         const char* final_code = post_process_code.c_str();
 
-        glShaderSource(m_ID, 1, &final_code, NULL);
-        glCompileShader(m_ID);
+        glShaderSource(shader.m_ID, 1, &final_code, NULL);
+        glCompileShader(shader.m_ID);
 
-        if(is_valid()) 
-            core::logging::info("Shader create: SUCCESS", VAR(m_ID));
+        REQUIRE(shader.is_valid(), "Shader compilation: FAILED", -1, VAR(shader.m_ID));
+        core::logging::info("Shader create: SUCCESS", VAR(shader.m_ID));
+        return shader;
     }
 
-
     ~Shader() {
-        u32 id = m_ID;
-        glDeleteShader(m_ID);
-        core::logging::info("Shader destroy: SUCCESS", VAR(id));
+        if (m_ID != 0) {
+            u32 id = m_ID;
+            glDeleteShader(m_ID);
+            core::logging::info("Shader destroy: SUCCESS", VAR(id));
+        }
     }
 
     Shader(const Shader& other) = delete;
     Shader& operator=(const Shader& other) = delete;
+
+    Shader(Shader&& other) noexcept { swap(other); }
+    Shader& operator=(Shader&& other) noexcept { swap(other); return *this; }
+
+    void swap(Shader& other) noexcept {
+        using std::swap;
+        swap(m_ID, other.m_ID);
+        swap(m_Path, other.m_Path);
+    }
+
+    friend void swap(Shader& first, Shader& second) noexcept { first.swap(second); }
 
 
     bool is_valid() const {
@@ -81,13 +100,11 @@ public:
     [[nodiscard]] inline u32 get_ID() const noexcept { return m_ID; }
 
 private:
-    std::string read_file(const fs::path& path) {
+    core::Result<std::string> read_file(const fs::path& path) const {
         std::ifstream file(path, std::ios::binary);
-        if(!file) {
-            std::string str = path.string();
-            core::logging::error("Shader: cannot open file", VAR(m_ID), VAR(str));
-            return "";
-        }
+        std::string str = path.string();
+        REQUIRE(file.is_open(), "Shader: cannot open file", -1, VAR(m_ID), VAR(str));
+
         std::string out;
         file.seekg(0, std::ios::end);
         const auto file_size = file.tellg();
@@ -95,12 +112,12 @@ private:
         file.seekg(0, std::ios::beg);
 
         if (!out.empty())
-          file.read(&out[0], static_cast<std::streamsize>(out.size()));
+            file.read(&out[0], static_cast<std::streamsize>(out.size()));
         
         return out;
     }
 
-    std::string pre_process(const std::string& code) {
+    core::Result<std::string> pre_process(const std::string& code) const {
         std::string result;
         result.reserve(code.size());
 
@@ -117,8 +134,8 @@ private:
             result.append(code, prev, start - prev);
 
             fs::path header_path = m_Path.parent_path()/header;
-            const std::string include_code = read_file(header_path);
-            const std::string post_process_code = pre_process(include_code);
+            const std::string include_code = TRY(read_file(header_path));
+            const std::string post_process_code = TRY(pre_process(include_code));
 
             result.append(post_process_code);
 

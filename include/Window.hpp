@@ -6,13 +6,11 @@
 #include <string>
 
 #include <core/logging.hpp>
-#ifdef assert
-#undef assert
-#endif
-#include <core/massert.hpp>
+#include <core/error.hpp>
 #include <core/common.hpp>
 #include <Types.hpp>
 #include <type_traits>
+#include <utility>
 
 namespace etugl {
 
@@ -50,16 +48,39 @@ class Window : public detail::Win<T> {
     static constexpr bool HasT = !std::is_same_v<T, void>;
 
     WindowProps m_Props;
-    GLFWwindow* m_Window;
+    GLFWwindow* m_Window = nullptr;
     float m_DeltaTime = 0;
 
+    Window() = default;
+
 public:
-    Window(const WindowProps props = WindowProps());
+    static core::Result<Window<T>> create(const WindowProps props = WindowProps());
 
    ~Window();
 
     Window(const Window& other) = delete;
     Window& operator=(const Window& other) = delete;
+
+    Window(Window&& other) noexcept { swap(other); }
+    Window& operator=(Window&& other) noexcept { swap(other); return *this; }
+
+    void swap(Window& other) noexcept {
+        using std::swap;
+        swap(m_Props, other.m_Props);
+        swap(m_Window, other.m_Window);
+        swap(m_DeltaTime, other.m_DeltaTime);
+        if constexpr (HasT) {
+            swap(detail::Win<T>::m_Camera, other.m_Camera);
+        }
+        if (m_Window != nullptr) {
+            glfwSetWindowUserPointer(m_Window, this);
+        }
+        if (other.m_Window != nullptr) {
+            glfwSetWindowUserPointer(other.m_Window, &other);
+        }
+    }
+
+    friend void swap(Window& first, Window& second) noexcept { first.swap(second); }
 
     inline bool is_closed() const { return glfwWindowShouldClose(m_Window); }
 

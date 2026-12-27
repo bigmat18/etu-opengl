@@ -13,6 +13,7 @@
 #include <Types.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
+#include <core/error.hpp>
 
 #include <tiny_obj_loader.h>
 
@@ -118,31 +119,34 @@ class Mesh {
     size_t m_MaterialIdx = -1;
     VertexArray m_VAO;
 
+    Mesh(std::string label, VertexArray&& vao, size_t material_id) :
+        m_Label(std::move(label)), m_MaterialIdx(material_id), m_VAO(std::move(vao)) {}
+
 public: 
 
-    Mesh(const std::string& label, 
-         const std::vector<float>& vertices, 
-         const std::vector<u32>& indices,
-         const size_t material_id = -1) : 
-        m_Label(label), m_MaterialIdx(material_id)
+    static core::Result<Mesh> create(const std::string& label, 
+                                     const std::vector<float>& vertices, 
+                                     const std::vector<u32>& indices,
+                                     const size_t material_id = -1)
     {
-        m_VAO = VertexArray(
+        auto vao = TRY(VertexArray::create(
             vertices, indices,
             VertexLayout()
              .add<LayoutType::Float3>(0) // Position
              .add<LayoutType::Float3>(1) // Normal
              .add<LayoutType::Float4>(2) // Tangent
              .add<LayoutType::Float2>(3) // UV
-        );
+        ));
+        return Mesh(label, std::move(vao), material_id);
     }
 
     Mesh(const Mesh& other) = delete;
 
     Mesh& operator=(const Mesh& other) = delete;
 
-    Mesh(Mesh&& other) noexcept { swap(other); }
+    Mesh(Mesh&& other) noexcept = default;
 
-    Mesh& operator=(Mesh&& other) noexcept { swap(other); return *this; }
+    Mesh& operator=(Mesh&& other) noexcept = default;
 
     void swap(Mesh& other) {
         using std::swap;
@@ -162,13 +166,20 @@ public:
 
 class Model {
     fs::path m_Path;
-    bool m_HasMapsFilped;
+    bool m_HasMapsFilped = true;
     std::vector<Mesh> m_Meshes;
     std::vector<Material> m_Materials;
+
+    Model() = default;
     
 public:
 
-    Model(const fs::path& path, const bool flip_maps = true);
+    static core::Result<Model> create(const fs::path& path, const bool flip_maps = true);
+
+    Model(const Model&) = delete;
+    Model& operator=(const Model&) = delete;
+    Model(Model&&) noexcept = default;
+    Model& operator=(Model&&) noexcept = default;
 
     inline void draw(const Program& program) const {
         for (const auto& mesh : m_Meshes) {
@@ -183,10 +194,10 @@ public:
     }
 
 private:
-    void load_materials(const std::vector<tinyobj::material_t>& materials);
+    core::Result<void> load_materials(const std::vector<tinyobj::material_t>& materials);
 
-    void load_shapes(const std::vector<tinyobj::shape_t>& shapes,
-                     const tinyobj::attrib_t& attrib);
+    core::Result<void> load_shapes(const std::vector<tinyobj::shape_t>& shapes,
+                                   const tinyobj::attrib_t& attrib);
 
     inline vec3f fetch_position(const tinyobj::attrib_t& attrib, int idx) {
         if (idx < 0) return vec3f(0.0f);

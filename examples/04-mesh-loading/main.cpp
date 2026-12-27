@@ -13,16 +13,16 @@ int main (int argc, char *argv[]) {
     const fs::path path = fs::path(std::string(argv[argc-1])).parent_path();
  
     // Window creation with OpenGL context
-    etugl::Window window = etugl::WinPerspective();
+    etugl::Window window = UNWRAP(etugl::WinPerspective::create());
     etugl::Camera& camera = window.camera();
 
-    etugl::Model mesh(path/"assets/bunny.obj");
+    etugl::Model mesh = UNWRAP(etugl::Model::create(path/"assets/bunny.obj"));
     mesh.bind();
 
     glEnable(GL_DEPTH_TEST);
 
     // Create program with VertexShader + FragmentShader
-    etugl::Program program(path/"vs.glsl", path/"fs.glsl");
+    etugl::Program program = UNWRAP(etugl::Program::create(path/"vs.glsl", path/"fs.glsl"));
 
     // Renderer loop 
     while (!window.is_closed()) {

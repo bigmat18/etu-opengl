@@ -3,6 +3,7 @@
 #include <Types.hpp>
 #include <algorithm>
 #include <cstddef>
+#include <core/error.hpp>
 #include <optional>
 #include <vector>
 
@@ -18,18 +19,17 @@ class VertexArray {
     size_t m_NumElements = 0;
     u32 m_ID = 0;
 
+    VertexArray() = default;
 public:
 
-    VertexArray() = default;
+    static core::Result<VertexArray> create(const std::vector<float>& vertices,
+                                            const std::vector<u32>& indices,
+                                            const VertexLayout layout);
 
-    VertexArray(const VertexBuffer& vbo, 
-                const IndexBuffer& ebo,
-                const VertexLayout layout,
-                const size_t num_elements);
-
-    VertexArray(const std::vector<float>& vertices,
-                const std::vector<u32>& indices,
-                const VertexLayout layout);
+    static core::Result<VertexArray> create(const VertexBuffer& vbo,
+                                            const IndexBuffer& ebo,
+                                            const VertexLayout layout,
+                                            const size_t num_elements);
 
     VertexArray(const VertexArray& other) = delete;
 

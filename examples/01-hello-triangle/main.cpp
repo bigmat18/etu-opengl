@@ -20,18 +20,18 @@ int main (int argc, char** argv) {
     const fs::path path = fs::path(std::string(argv[argc-1])).parent_path();
 
     // Window creation with OpenGL context
-    etugl::Window window = etugl::WinNoCamera();
+    etugl::Window window = UNWRAP(etugl::WinNoCamera::create());
 
     // Create vao with VBO + EBO + Layout
-    etugl::VertexArray vao(
+    etugl::VertexArray vao = UNWRAP(etugl::VertexArray::create(
         vertices, indices, 
         etugl::VertexLayout()
             .add<etugl::LayoutType::Float3>(0)
             .add<etugl::LayoutType::Float3>(1)
-    );
+    ));
 
     // Create program with VertexShader + FragmentShader
-    etugl::Program program(path/"vs.glsl", path/"fs.glsl");
+    etugl::Program program = UNWRAP(etugl::Program::create(path/"vs.glsl", path/"fs.glsl"));
     
     // Renderer loop
     while (!window.is_closed()) {

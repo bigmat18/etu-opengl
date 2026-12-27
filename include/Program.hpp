@@ -3,21 +3,35 @@
 #include "Texture.hpp"
 #include "Types.hpp"
 #include <Shader.hpp>
+#include <core/error.hpp>
 #include <filesystem>
+#include <utility>
 
 namespace etugl {
 
 class Program {
     u32 m_ID = 0;
 
+    Program() = default;
+
 public:
-    Program(const VertexShader& vert_shader, const FragmentShader& frag_shader);
-    Program(const fs::path& vs_path, const fs::path& fs_path);
+    static core::Result<Program> create(const VertexShader& vert_shader, const FragmentShader& frag_shader);
+    static core::Result<Program> create(const fs::path& vs_path, const fs::path& fs_path);
 
     ~Program();
 
     Program(const Program& other) = delete;
     Program& operator=(const Program& other) = delete;
+
+    Program(Program&& other) noexcept { swap(other); }
+    Program& operator=(Program&& other) noexcept { swap(other); return *this; }
+
+    void swap(Program& other) noexcept {
+        using std::swap;
+        swap(m_ID, other.m_ID);
+    }
+
+    friend void swap(Program& first, Program& second) noexcept { first.swap(second); }
 
     inline void bind() const { glUseProgram(m_ID); };
 

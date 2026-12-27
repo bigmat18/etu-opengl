@@ -4,49 +4,64 @@
 #include <core/common.hpp>
 #include <VertexArray.hpp>
 #include <cstddef>
+#include <core/error.hpp>
 #include <vector>
 
 namespace etugl {
 
-VertexArray::VertexArray(const VertexBuffer& vbo,
-                         const IndexBuffer& ebo,
-                         const VertexLayout layout,
-                         const size_t num_elements) : m_NumElements(num_elements)
+core::Result<VertexArray> VertexArray::create(const VertexBuffer& vbo,
+                                              const IndexBuffer& ebo,
+                                              const VertexLayout layout,
+                                              const size_t num_elements)
 {
-    glGenVertexArrays(1, &m_ID);
-    glBindVertexArray(m_ID);
+    auto va = VertexArray();
+    va.m_NumElements = num_elements;
+
+    glGenVertexArrays(1, &va.m_ID);
+    REQUIRE(va.m_ID != 0, "glGenVertexArrays: FAILED", -1);
+
+    glBindVertexArray(va.m_ID);
 
     vbo.bind();
     layout.bind();
     ebo.bind();
 
     glBindVertexArray(0);
-    core::logging::info("VertexArray create: SUCCESS", VAR(m_ID));
+    core::logging::info("VertexArray create: SUCCESS", VAR(va.m_ID));
+    return va;
 }
 
-VertexArray::VertexArray(const std::vector<float>& vertices,
-                         const std::vector<u32>& indices,
-                         const VertexLayout layout) :
-    m_VBO(vertices), 
-    m_EBO(indices),
-    m_NumElements(indices.size())
+core::Result<VertexArray> VertexArray::create(const std::vector<float>& vertices,
+                                              const std::vector<u32>& indices,
+                                              const VertexLayout layout)
 {
-    glGenVertexArrays(1, &m_ID);
-    glBindVertexArray(m_ID);
+    auto va = VertexArray();
+    va.m_NumElements = indices.size();
 
-    m_VBO->bind();
+    va.m_VBO = TRY(VertexBuffer::create(vertices));
+    va.m_EBO = TRY(IndexBuffer::create(indices));
+
+    glGenVertexArrays(1, &va.m_ID);
+    REQUIRE(va.m_ID != 0, "glGenVertexArrays: FAILED", -1);
+
+    glBindVertexArray(va.m_ID);
+
+    va.m_VBO->bind();
     layout.bind();
-    m_EBO->bind();
+    va.m_EBO->bind();
 
     glBindVertexArray(0);
-    core::logging::info("VertexArray create: SUCCESS", VAR(m_ID));
+    core::logging::info("VertexArray create: SUCCESS", VAR(va.m_ID));
+
+    return va;
 }
 
-
 VertexArray::~VertexArray() {
-    u32 id = m_ID;
-    glDeleteVertexArrays(1, &m_ID);
-    core::logging::info("VertexArray destroy: SUCCESS", VAR(id));
+    if (m_ID != 0) {
+        u32 id = m_ID;
+        glDeleteVertexArrays(1, &m_ID);
+        core::logging::info("VertexArray destroy: SUCCESS", VAR(id));
+    }
 }
 
 }

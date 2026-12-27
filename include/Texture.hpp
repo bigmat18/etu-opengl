@@ -6,6 +6,7 @@
 #include <utility>
 #include <core/logging.hpp>
 #include <core/common.hpp>
+#include <core/error.hpp>
 
 #include <stb_image.h>
 #include <vector>
@@ -21,12 +22,14 @@ class Texture {
     u32 m_Height = 0;
     bool m_IsFillped = false;
 
+    Texture() = default;
+
 public:
     using Params = std::vector<std::pair<GLenum, GLenum>>;
 
-    Texture(const fs::path& path, 
-            const Params params, 
-            const bool flip = true);
+    static core::Result<Texture<T>> create(const fs::path& path,
+                                           const Params params,
+                                           const bool flip = true);
 
     ~Texture();
 
@@ -46,6 +49,7 @@ public:
         swap(m_ID, other.m_ID);
         swap(m_Width, other.m_Width);
         swap(m_Height, other.m_Height);
+        swap(m_IsFillped, other.m_IsFillped);
     }
 
     friend void swap(Texture& first, Texture& second) { first.swap(second); }

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+#include <core/error.hpp>
 #include <utility>
 #include <vector>
 #include <string_view>
@@ -18,26 +20,31 @@ class Buffer {
         (type == GL_ARRAY_BUFFER ? "VertexBuffer" : "IndexBuffer"); 
     u32 m_ID = 0;
 
+    Buffer() = default;
+
 public:
 
-    Buffer(const std::vector<T>& data) {
-        glGenBuffers(1, &m_ID);
+    static core::Result<Buffer<type, T>> create(const std::vector<T>& data) {
+        u32 id = 0;
+        glGenBuffers(1, &id);
+        REQUIRE(id != 0, "glGenBuffers: FAILED", -1, VAR(name));
+
+        auto buffer = Buffer();
+        buffer.m_ID = id;
 
         if (data.empty())
-            core::logging::warn("Buffer created with empty data", VAR(name), VAR(m_ID));
-        glBindBuffer(type, m_ID);
+            core::logging::warn("Buffer created with empty data", VAR(name), VAR(buffer.m_ID));
+
+        glBindBuffer(type, buffer.m_ID);
         glBufferData(type, data.size() * sizeof(T), 
                      data.data(), GL_STATIC_DRAW);
 
-        if(glGetError() != GL_NO_ERROR) {
-            u32 id = m_ID;
-            glDeleteBuffers(1, &m_ID);
-            core::logging::error("Buffer creation: FAILED", VAR(name), VAR(id));
-        }
+        REQUIRE(glGetError() == GL_NO_ERROR, "Buffer creation: FAILED", -1, VAR(name), VAR(buffer.m_ID));
 
         glBindBuffer(type, 0);
-        core::logging::info("Buffer create: SUCCESS", VAR(name), VAR(m_ID)); 
-    };
+        core::logging::info("Buffer create: SUCCESS", VAR(name), VAR(buffer.m_ID)); 
+        return buffer;
+    }
 
     Buffer(const Buffer& other) = delete;
 
@@ -55,9 +62,11 @@ public:
     friend void swap(Buffer& first, Buffer& second) { first.swap(second); }
 
     ~Buffer() {
-        u32 id = m_ID;
-        glDeleteBuffers(1, &m_ID);
-        core::logging::info("Buffer destroy: SUCCESS", VAR(name), VAR(id)); 
+        if (m_ID != 0) {
+            u32 id = m_ID;
+            glDeleteBuffers(1, &m_ID);
+            core::logging::info("Buffer destroy: SUCCESS", VAR(name), VAR(id));
+        }
     }
 
     inline void bind() const { glBindBuffer(type, m_ID); };
