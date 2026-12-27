@@ -2,7 +2,9 @@
   "nodes": {
     "bigmath": {
       "inputs": {
-        "cpp-core-utils": "cpp-core-utils",
+        "cpp-core-utils": [
+          "cpp-core-utils"
+        ],
         "flake-utils": [
           "flake-utils"
         ],
@@ -25,31 +27,6 @@
       }
     },
     "cpp-core-utils": {
-      "inputs": {
-        "flake-utils": [
-          "bigmath",
-          "flake-utils"
-        ],
-        "nixpkgs": [
-          "bigmath",
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1798233901,
-        "narHash": "sha256-/gu/hXkTVHbNma+IY1HJuc/KiwxHe4D4vBWhjwRnGTs=",
-        "owner": "bigmat18",
-        "repo": "cpp-core-utils",
-        "rev": "14764e95bc18b7b15d6ddc5109b9fc6c43c1dcd0",
-        "type": "github"
-      },
-      "original": {
-        "owner": "bigmat18",
-        "repo": "cpp-core-utils",
-        "type": "github"
-      }
-    },
-    "cpp-core-utils_2": {
       "inputs": {
         "flake-utils": [
           "flake-utils"
@@ -109,7 +86,7 @@
     "root": {
       "inputs": {
         "bigmath": "bigmath",
-        "cpp-core-utils": "cpp-core-utils_2",
+        "cpp-core-utils": "cpp-core-utils",
         "flake-utils": "flake-utils",
         "nixpkgs": "nixpkgs"
       }

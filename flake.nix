@@ -14,6 +14,7 @@
       url = "github:bigmat18/bigmath";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-utils.follows = "flake-utils";
+      inputs.cpp-core-utils.follows = "cpp-core-utils";
     };
   };
 
