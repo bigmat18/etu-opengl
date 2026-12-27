@@ -20,7 +20,7 @@ class Texture {
     u32 m_ID = 0;
     u32 m_Width = 0;
     u32 m_Height = 0;
-    bool m_IsFillped = false;
+    bool m_IsFlipped = false;
 
     Texture() = default;
 
@@ -49,7 +49,7 @@ public:
         swap(m_ID, other.m_ID);
         swap(m_Width, other.m_Width);
         swap(m_Height, other.m_Height);
-        swap(m_IsFillped, other.m_IsFillped);
+        swap(m_IsFlipped, other.m_IsFlipped);
     }
 
     friend void swap(Texture& first, Texture& second) { first.swap(second); }
@@ -80,7 +80,7 @@ public:
     
     [[nodiscard]] inline u32 height() const noexcept { return m_Height; }
 
-    [[nodiscard]] inline bool is_fliped() const noexcept { return m_IsFillped; }
+    [[nodiscard]] inline bool is_fliped() const noexcept { return m_IsFlipped; }
 };
 
 using Texture2D = Texture<GL_TEXTURE_2D>;

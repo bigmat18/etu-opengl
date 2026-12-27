@@ -47,7 +47,7 @@ core::Result<Window<T>> Window<T>::create(const WindowProps props) {
         core::logging::debug("GLSL Version", VAR(glslVersion));
     #endif
 
-    glClearColor(win.m_Props.bg_r(), win.m_Props.bg_g(), win.m_Props.bg_b(), win.m_Props.bg_a());
+    glClearColor(win.m_Props.m_BGColor.rf(), win.m_Props.m_BGColor.gf(), win.m_Props.m_BGColor.bf(), win.m_Props.m_BGColor.af());
     glfwSetWindowUserPointer(win.m_Window, &win);
 
     core::logging::debug("Window: setup window resize callback", VAR(window));

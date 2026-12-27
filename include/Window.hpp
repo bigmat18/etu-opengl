@@ -1,5 +1,6 @@
 #pragma once
 #include "Camera.hpp"
+#include <cstdint>
 #include <cwctype>
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
@@ -8,6 +9,7 @@
 #include <core/logging.hpp>
 #include <core/error.hpp>
 #include <core/common.hpp>
+#include <bmath/color.hpp>
 #include <Types.hpp>
 #include <type_traits>
 #include <utility>
@@ -35,12 +37,7 @@ struct WindowProps {
     u32 m_Width = 800;
     u32 m_Height = 600;
     std::string m_Title = "ETGL Window";
-    u32 m_BGColor = 0x000000FF;
-
-    float bg_r() const { return ((m_BGColor >> 24) & 0xFF) / 255.0f; }
-    float bg_g() const { return ((m_BGColor >> 16) & 0xFF) / 255.0f; }
-    float bg_b() const { return ((m_BGColor >> 8) & 0xFF) / 255.0f; }
-    float bg_a() const { return ((m_BGColor >> 0) & 0xFF) / 255.0f; }
+    bmath::Color m_BGColor = bmath::Color(static_cast<uint32_t>(0x000000FF));
 };
 
 template <typename T>

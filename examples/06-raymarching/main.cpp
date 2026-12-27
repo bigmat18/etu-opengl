@@ -47,7 +47,7 @@ int main(int argc, char** argv) {
         .m_Width = 800, 
         .m_Height = 800,
         .m_Title = "06-raymarching", 
-        .m_BGColor = 0x1E1E1EFF
+        .m_BGColor = bmath::Color(0x1E1E1EFF)
     }));
     etugl::Camera& camera = window.camera();
 

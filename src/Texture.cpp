@@ -9,7 +9,7 @@ namespace etugl {
 template <GLenum T>
 core::Result<Texture<T>> Texture<T>::create(const fs::path& path, const Params params, const bool flip) {
     Texture<T> tex;
-    tex.m_IsFillped = flip;
+    tex.m_IsFlipped = flip;
 
     int channels = 0, width = 0, height = 0;
     stbi_set_flip_vertically_on_load(flip);
