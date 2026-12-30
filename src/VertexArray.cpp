@@ -1,8 +1,8 @@
-#include "Buffers.hpp"
-#include "VertexLayout.hpp"
+#include <etugl/Buffers.hpp>
+#include <etugl/VertexLayout.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
-#include <VertexArray.hpp>
+#include <etugl/VertexArray.hpp>
 #include <cstddef>
 #include <core/error.hpp>
 #include <vector>

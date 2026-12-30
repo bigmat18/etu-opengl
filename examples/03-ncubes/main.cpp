@@ -1,12 +1,12 @@
-#include "Camera.hpp"
-#include "Texture.hpp"
+#include <etugl/Camera.hpp>
+#include <etugl/Texture.hpp>
 #include <bmath/transform.hpp>
-#include <Buffers.hpp>
-#include <Program.hpp>
-#include <Types.hpp>
-#include <VertexArray.hpp>
-#include <VertexLayout.hpp>
-#include <Window.hpp>
+#include <etugl/Buffers.hpp>
+#include <etugl/Program.hpp>
+#include <etugl/Types.hpp>
+#include <etugl/VertexArray.hpp>
+#include <etugl/VertexLayout.hpp>
+#include <etugl/Window.hpp>
 #include <filesystem>
 
 static const std::vector<float> vertices = {

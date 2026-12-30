@@ -1,4 +1,4 @@
-#include <Texture.hpp>
+#include <etugl/Texture.hpp>
 #include <filesystem>
 #include <core/logging.hpp>
 #include <core/error.hpp>

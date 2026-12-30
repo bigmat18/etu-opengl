@@ -1,4 +1,4 @@
-#include <VertexLayout.hpp>
+#include <etugl/VertexLayout.hpp>
 
 namespace etugl {
 

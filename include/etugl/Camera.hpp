@@ -1,6 +1,6 @@
 #pragma once 
 
-#include "Types.hpp"
+#include <etugl/Types.hpp>
 #include <bmath/common.hpp>
 #include <bmath/transform.hpp>
 

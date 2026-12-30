@@ -1,7 +1,7 @@
-#include "Types.hpp"
+#include <etugl/Types.hpp>
 #include <bmath/common.hpp>
 #include <bmath/vector.hpp>
-#include <Camera.hpp>
+#include <etugl/Camera.hpp>
 #include <GLFW/glfw3.h>
 #include <cassert>
 #include <cmath>

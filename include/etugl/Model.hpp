@@ -1,16 +1,16 @@
 #pragma once
 
-#include "Program.hpp"
-#include "Texture.hpp"
-#include "VertexArray.hpp"
-#include "VertexLayout.hpp"
+#include <etugl/Program.hpp>
+#include <etugl/Texture.hpp>
+#include <etugl/VertexArray.hpp>
+#include <etugl/VertexLayout.hpp>
 #include <cstddef>
 #include <filesystem>
 #include <optional>
 #include <string>
 #include <utility>
 #include <vector>
-#include <Types.hpp>
+#include <etugl/Types.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
 #include <core/error.hpp>

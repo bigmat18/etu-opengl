@@ -1,8 +1,8 @@
-#include "Camera.hpp"
+#include <etugl/Camera.hpp>
 #include <core/logging.hpp>
 #include <core/error.hpp>
 #include <core/common.hpp>
-#include <Window.hpp>
+#include <etugl/Window.hpp>
 
 namespace etugl {
 

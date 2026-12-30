@@ -7,8 +7,8 @@
 #include <string_view>
 #include <glad/glad.h>
 
-#include <VertexLayout.hpp>
-#include <Types.hpp>
+#include <etugl/VertexLayout.hpp>
+#include <etugl/Types.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
 

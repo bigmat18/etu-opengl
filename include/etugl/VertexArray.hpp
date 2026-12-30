@@ -1,14 +1,14 @@
 #pragma once
 
-#include <Types.hpp>
+#include <etugl/Types.hpp>
 #include <algorithm>
 #include <cstddef>
 #include <core/error.hpp>
 #include <optional>
 #include <vector>
 
-#include <Buffers.hpp>
-#include <VertexLayout.hpp>
+#include <etugl/Buffers.hpp>
+#include <etugl/VertexLayout.hpp>
  
 namespace etugl {
 

@@ -1,7 +1,7 @@
 #pragma once
 
 #include <glad/glad.h>
-#include <Types.hpp>
+#include <etugl/Types.hpp>
 #include <filesystem>
 #include <utility>
 #include <core/logging.hpp>

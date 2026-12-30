@@ -2,7 +2,7 @@
 
 #include <vector>
 #include <filesystem>
-#include <Types.hpp>
+#include <etugl/Types.hpp>
 #include <nlohmann/json.hpp>
 
 namespace nh = nlohmann;

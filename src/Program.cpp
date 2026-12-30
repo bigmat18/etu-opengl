@@ -1,7 +1,7 @@
-#include "Shader.hpp"
+#include <etugl/Shader.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
-#include <Program.hpp>
+#include <etugl/Program.hpp>
 #include <glad/glad.h>
 #include <string>
 

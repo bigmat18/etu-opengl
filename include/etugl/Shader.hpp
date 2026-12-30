@@ -7,7 +7,7 @@
 #include <filesystem>
 
 #include <glad/glad.h>
-#include <Types.hpp>
+#include <etugl/Types.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
 #include <core/error.hpp>

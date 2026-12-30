@@ -1,8 +1,8 @@
-#include "Texture.hpp"
+#include <etugl/Texture.hpp>
 #include <core/logging.hpp>
 #include <core/common.hpp>
 #include <core/error.hpp>
-#include <Model.hpp>
+#include <etugl/Model.hpp>
 #include <cstddef>
 #include <filesystem>
 #include <optional>

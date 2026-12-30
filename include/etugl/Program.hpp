@@ -1,8 +1,8 @@
 #pragma once
 
-#include "Texture.hpp"
-#include "Types.hpp"
-#include <Shader.hpp>
+#include <etugl/Texture.hpp>
+#include <etugl/Types.hpp>
+#include <etugl/Shader.hpp>
 #include <core/error.hpp>
 #include <filesystem>
 #include <utility>

@@ -56,9 +56,11 @@ target_link_libraries(my_opengl_app PRIVATE etu-opengl::etu-opengl)
 In your C++ code:
 
 ```cpp
-#include <Window.hpp>
-#include <VertexArray.hpp>
-#include <Program.hpp>
+#include <etugl.hpp>
+// Or import individual components:
+// #include <etugl/Window.hpp>
+// #include <etugl/VertexArray.hpp>
+// #include <etugl/Program.hpp>
 
 int main() {
     etugl::Window window = etugl::WinNoCamera();

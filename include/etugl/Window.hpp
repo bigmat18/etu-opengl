@@ -1,5 +1,5 @@
 #pragma once
-#include "Camera.hpp"
+#include <etugl/Camera.hpp>
 #include <cstdint>
 #include <cwctype>
 #include <glad/glad.h>
@@ -10,7 +10,7 @@
 #include <core/error.hpp>
 #include <core/common.hpp>
 #include <bmath/color.hpp>
-#include <Types.hpp>
+#include <etugl/Types.hpp>
 #include <type_traits>
 #include <utility>
 

@@ -1,11 +1,11 @@
-#include "Texture.hpp"
-#include <Buffers.hpp>
-#include <Program.hpp>
-#include <Types.hpp>
-#include <VertexArray.hpp>
-#include <VertexLayout.hpp>
+#include <etugl/Texture.hpp>
+#include <etugl/Buffers.hpp>
+#include <etugl/Program.hpp>
+#include <etugl/Types.hpp>
+#include <etugl/VertexArray.hpp>
+#include <etugl/VertexLayout.hpp>
 
-#include <Window.hpp>
+#include <etugl/Window.hpp>
 #include <filesystem>
 #include <vector>
 
